@@ -18,7 +18,8 @@ void command_Inittialize(CMD *cmdList) {
   int i = 0;
   int j = 0;
   int16_t nArgs[NUM_COMMANDS] = {CMD0_NARGS, CMD1_NARGS, CMD2_NARGS, CMD3_NARGS,
-                                 CMD4_NARGS, CMD5_NARGS, CMD6_NARGS, CMD7_NARGS};
+                                 CMD4_NARGS, CMD5_NARGS, CMD6_NARGS, CMD7_NARGS,
+                                 CMD8_NARGS, CMD9_NARGS, CMD10_NARGS};
 
   // initialize the command name
   cmdList[INDEX_MOVE].name = CMD0;
@@ -29,6 +30,9 @@ void command_Inittialize(CMD *cmdList) {
   cmdList[INDEX_RECORD].name = CMD5;
   cmdList[INDEX_ADD_DELAY].name = CMD6;
   cmdList[INDEX_RUN].name = CMD7;
+  cmdList[INDEX_POS].name = CMD8;
+  cmdList[INDEX_STOP].name = CMD9;
+  cmdList[INDEX_STATE].name = CMD10;
   // initialize the argument array and the number of argument for each command
   for (j = 0; j < NUM_COMMANDS; j++) {
     cmdList[j].nargs = nArgs[j];
@@ -48,96 +52,101 @@ void command_Inittialize(CMD *cmdList) {
  * Date: 2026/04/05
  * */
 void command_Selection(void) {
-  char buffer[MAX_CHAR_ARG] = {0};
   // Clean the screen everytime running
-  ANSI_sequence(CLEAR_SCREEN_SEQUENCE);
-  ANSI_sequence(CURSOR_HOME_SEQUENCE);
+  //ANSI_sequence(CLEAR_SCREEN_SEQUENCE);
+  //ANSI_sequence(CURSOR_HOME_SEQUENCE);
 
-  strcpy(buffer, "Please choose from the list of the following commands:");
-  SCIA_TXstr(buffer);
-  ANSI_sequence(CURSOR_DOWN_1LINE);
-  ANSI_sequence(CURSOR_DOWN_1LINE);
-
-  strcpy(buffer, "MOVE X Y Z");
-  SCIA_TXstr(buffer);
-  ANSI_sequence(CURSOR_DOWN_1LINE);
-
-  strcpy(buffer, "Function: allow user to move TCP to their desire x & y & z "
-                 "coordiate\r\nArgument: X - x coordinate in mm\r\n          Y - y "
-                 "coordinate in mm\r\n          Z- z absolute distance in mm");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("Please choose from the list of the following commands:");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "HOME");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("MOVE X Y Z");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "Function: home the TCP to x:0 and y:0 also hard reset the "
-                 "coordinate values\r\nArgument: NONE");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("Function: allow user to move TCP to their desire x & y & z "
+             "coordiate\r\nArgument: X - x coordinate in mm\r\n          Y - y "
+             "coordinate in mm\r\n          Z- z absolute distance in mm");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "JOG Joint Distance");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("HOME");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(
-      buffer,
+  SCIA_TXstr("Function: home the TCP to x:0 and y:0 also hard reset the "
+             "coordinate values\r\nArgument: NONE");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr("JOG Joint Distance");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr(
       "Function: allow user to drive any axis by increment or decrement value "
       "of the input\r\nArgument: Joint - J1,J2,Z to choose axis to jog "
       "\r\n          Distance - angle input in degree or z distance in mm");
-  SCIA_TXstr(buffer);
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "TEACH");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("TEACH");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer,
-         "Function: Mark the start of teaching mode\r\nArgument: NONE");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("Function: Mark the start of teaching mode\r\nArgument: NONE");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "END");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("END");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "Function: Mark the end of teaching mode\r\nArgument: NONE");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("Function: Mark the end of teaching mode\r\nArgument: NONE");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "RECORD");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("RECORD");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "Function: Record the last move "
-                 "in teach mode\r\nArgument: NONE");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("Function: Record the last move "
+             "in teach mode\r\nArgument: NONE");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "ADD_DELAY time");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("ADD_DELAY time");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "Function: add a delay in ms in between last recorded move "
-                 "and next record move\r\nArgument: time - A number "
-                 "represent the delay time in millisecond");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("Function: add a delay in ms in between last recorded move "
+             "and next record move\r\nArgument: time - A number "
+             "represent the delay time in millisecond");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "RUN");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr("RUN");
   ANSI_sequence(CURSOR_DOWN_1LINE);
 
-  strcpy(buffer, "Function: play back recorded move in teach mode\r\nArgument: None");
-  SCIA_TXstr(buffer);
+  SCIA_TXstr(
+      "Function: play back recorded move in teach mode\r\nArgument: None");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr("POS");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr(
+      "Function: update current position\r\nArgument: None");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr("STOP");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr(
+      "Function: stop the current motion of the robot\r\nArgument: None");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr("STATE");
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
+  SCIA_TXstr(
+      "Function: get update on what state the robot is in\r\nArgument: None");
   ANSI_sequence(CURSOR_DOWN_1LINE);
   ANSI_sequence(CURSOR_DOWN_1LINE);
 }
@@ -153,9 +162,7 @@ void command_Selection(void) {
  * Author: WN
  * Date: 2026/04/30
  * */
-int command_Parser(CMD *cmdList, char *userInput) {
-  //
-  char buffer[MAX_BUFF_SIZE] = {0};
+int command_Parser(CMD *cmdList, volatile char *userInput) {
   // local variable
   int i = 0;
   int index = 0;
@@ -165,12 +172,14 @@ int command_Parser(CMD *cmdList, char *userInput) {
   char *tok = NULL;
   char *pEnd = NULL;
 
+  //
+  ANSI_sequence(CURSOR_DOWN_1LINE);
+
   // tokenize the first part of the input string
-  tok = strtok(userInput, seps);
+  tok = strtok((char *)userInput, seps);
   // if no command name were found
   if (tok == NULL) {
-    strcpy(buffer, "\r\nDid not find any command name, please try again.\r\n");
-    SCIA_TXstr(buffer);
+    SCIA_TXstr("Did not find any command name\r\n");
     return -1;
   }
   // validate command name if found something
@@ -178,8 +187,7 @@ int command_Parser(CMD *cmdList, char *userInput) {
     index = commmand_Validate(cmdList, tok);
     // check for error
     if (index == -1) {
-      strcpy(buffer, "\r\nWrong command name, please try again.\r\n");
-      SCIA_TXstr(buffer);
+      SCIA_TXstr("Wrong command name\r\n");
       return -1;
     }
   }
@@ -189,8 +197,7 @@ int command_Parser(CMD *cmdList, char *userInput) {
     tok = strtok(NULL, seps);
     int joint = parseJoint(tok);
     if (joint == -1) {
-      strcpy(buffer, "\r\nwrong input to select axis.\r\n");
-      SCIA_TXstr(buffer);
+      SCIA_TXstr("Wrong input to select axis\r\n");
       return -1;
     } else {
       cmdList[index].joint = joint;
@@ -203,8 +210,7 @@ int command_Parser(CMD *cmdList, char *userInput) {
     tok = strtok(NULL, seps);
     // if found no trailing argument
     if (tok == NULL) {
-      strcpy(buffer, "\r\nPlease enter the argument.\r\n");
-      SCIA_TXstr(buffer);
+      SCIA_TXstr("Please enter the argument\r\n");
       return -1;
     }
     // if found something, continue to validate it
@@ -213,22 +219,19 @@ int command_Parser(CMD *cmdList, char *userInput) {
       val = strtof(tok, &pEnd);
       // check if there are extra character behind
       if (*pEnd != '\0') {
-        strcpy(buffer, "\r\nExtra character behind argument.\r\n");
-        SCIA_TXstr(buffer);
+        SCIA_TXstr("Extra character behind argument\r\n");
         return -1;
       }
       // over flown character
       else if (errno == ERANGE) {
-        strcpy(buffer, "\r\nOverflown input.\r\n");
-        SCIA_TXstr(buffer);
+        SCIA_TXstr("Overflown input\r\n");
         return -1;
       }
       // check for argument value range
       // if input value biger than int16 range (change to the x & y range of
       //  robot)
       else if (val < -32768 || val > 32768) {
-        strcpy(buffer, "\r\nInput value outside of int16 range.\r\n");
-        SCIA_TXstr(buffer);
+        SCIA_TXstr("Input value outside of int16 range\r\n");
         return -1;
       }
       // store agument once pass validation
@@ -252,7 +255,6 @@ int command_Parser(CMD *cmdList, char *userInput) {
 int commmand_Validate(CMD *cmdList, char *cmdName) {
   int found_command = -1;
   int i = 0;
-
   // loop to check the name against all command name possible, return matching
   // index if found
   for (i = 0; i < NUM_COMMANDS; i++) {
@@ -266,61 +268,7 @@ int commmand_Validate(CMD *cmdList, char *cmdName) {
   // return -1 if did not find any matching command
   return -1;
 }
-/*Function: error_handling
- * process and send feed for user base on the error code receive
- * Argument: ParseError errorCode
- * ParseError errorcode contain the error code need to be check
- *
- * Return: 0 if there is no error and 1 if there is an error
- *
- * Author: WN
- * Date: 2026/04/22
- * */
-int error_Handling(ParseError errorCode) {
-  int i = 0;
-  char buffer[MAX_CHAR_ARG] = {0};
 
-  switch (errorCode) {
-
-  case PARSE_OK:
-    i = 0;
-    break;
-
-  case PARSE_ERROR:
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    strcpy(buffer, "Did not find any command, please try again.");
-    SCIA_TXstr(buffer);
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    i = 1;
-    break;
-
-  case PARSE_INVALID_CMD:
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    strcpy(buffer, "Invalid command name, please try again.");
-    SCIA_TXstr(buffer);
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    i = 1;
-    break;
-
-  case PARSE_INVALID_ARG:
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    strcpy(buffer, "Invalid argument, please try again.");
-    SCIA_TXstr(buffer);
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    i = 1;
-    break;
-
-  case PARSE_OVERFLOW:
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    strcpy(buffer, "Overflow commmand, please try again.");
-    SCIA_TXstr(buffer);
-    ANSI_sequence(CURSOR_DOWN_1LINE);
-    i = 1;
-    break;
-  }
-
-  return i;
-}
 /*Function: command_Getter
  * use function in usci.c to get and store user input commadn into an array
  * Argument: char *userInput
@@ -334,17 +282,14 @@ int error_Handling(ParseError errorCode) {
 int command_Getter(char *userInput) {
   // local variable
   int error = 0;
-  char buffer[MAX_BUFF_SIZE] = {0};
 
   // call the function to get user input
   error = SCIA_RXstr(userInput);
   // if user input is longer than max character allowed, set error flag
   if (error == -1) {
-    strcpy(buffer, "\r\nInput exceed allowed characters.\r\n");
-    SCIA_TXstr(buffer);
+    SCIA_TXstr("Input exceed allowed characters.\r\n");
     return -1;
-  } 
-  else {
+  } else {
     return 0;
   }
 }
@@ -357,34 +302,4 @@ int parseJoint(const char *tok) {
   if (strcmp(tok, "Z") == 0)
     return 2;
   return -1; // invalid
-}
-
-/*Function: argument_Validate
- * validate val base on which index command it is
- * Argument: long val, int index
- *
- *
- * Return: 0 if value is within range and 1 if it's out of range
- *
- * Author: WN
- * Date: 2026/04/22
- * */
-int argument_Validate(long val, int index) {
-  int i = 0;
-
-  switch (index) {
-  case INDEX_HOME:
-    i = 0;
-    break;
-
-  case INDEX_MOVE:
-    // needed robot design to bound X and Y value, visit later
-    i = 0;
-    break;
-
-  case INDEX_JOG:
-    i = 0;
-    break;
-  }
-  return i;
 }

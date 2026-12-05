@@ -14,15 +14,14 @@ volatile CurrentPosition coordinate;
  * - plan the velocity profile base on calculated joint angle
  * using the trapezoidal velocity profile
  * Argument: volatile MotionProfile *joint1, volatile MotionProfile *joint2,
- * volatile JointAngles_t *joints 
+ * volatile JointAngles_t *joints
  * Return: none
  *
  *
  * Author: WN
  * Date: 2026/05/25
  */
-void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints,
-               float z_target) {
+void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints) {
 
   // J1/J2 have limited range (±150°/±145°) — every legal angle is unambiguous,
   // so use the raw difference. Wrapping to ±180° can pick a shorter path that
@@ -30,18 +29,14 @@ void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints,
   float diff1 = joints->theta1 - joints->prev_theta1;
   float diff2 = joints->theta2 - joints->prev_theta2;
   float diff3 = joints->z - joints->prev_z;
-  //
-  //float z_target_steps = z_mm_to_steps(z_target);
 
   // calculate delta, how far to move
   int32_t delta1 =
       (int32_t)roundf(diff1 / (MOTOR_ANGLE_RESOLUTION * M_PI / 180.0f));
   int32_t delta2 =
       (int32_t)roundf(diff2 / (MOTOR_ANGLE_RESOLUTION * M_PI / 180.0f));
-  
-  int32_t delta3 = (int32_t)roundf(z_mm_to_steps(diff3));
 
-  //int32_t delta3 = (int32_t)roundf(z_target_steps - axes[AXIS_Z].total_steps);
+  int32_t delta3 = (int32_t)roundf(z_mm_to_steps(diff3));
 
   // assign direction base on delta
   // Only flip J1 (the upside-down one), leave homing alone:
@@ -56,10 +51,10 @@ void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints,
   axes[AXIS_J2].move_dir = dir2;
 
   int16_t dir3 = (delta3 >= 0) ? COUNTER_CLOCKWISE : CLOCK_WISE;
-    if (Z_DIR_INVERT) {
-      dir3 = -dir3;
-    }
-    axes[AXIS_Z].move_dir = dir3;
+  if (Z_DIR_INVERT) {
+    dir3 = -dir3;
+  }
+  axes[AXIS_Z].move_dir = dir3;
 
   //
   axes[AXIS_J1].target_steps = labs(delta1);
@@ -129,9 +124,9 @@ void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints,
 }
 
 /*Function: plan_single_move
- * - plan the trapezoidal velocity profile for a single joint, use for jog function
- * Argument: volatile MotionProfile *axes, volatile JointAngles_t *joints, int index
- * Return: none
+ * - plan the trapezoidal velocity profile for a single joint, use for jog
+ * function Argument: volatile MotionProfile *axes, volatile JointAngles_t
+ * *joints, int index Return: none
  *
  *
  * Author: WN
@@ -337,6 +332,29 @@ void update_velocity_profile(volatile MotionProfile *axis) {
   }
 }
 
+/*Function: update_coordinate
+ * - update current x,y and z value according to the tracked total steps for each joints
+ * Argument: volatile MotionProfile *axes, volatile CurrentPosition *coordinate
+ * Return: none
+ *
+ *
+ * Author: WN
+ * Date: 2026/10/21
+ */
+void update_coordinate(volatile MotionProfile *axes,
+                       volatile CurrentPosition *coordinate) {
+  float x = 0;
+  float y = 0;
+  float theta1 =
+      (float)(axes[AXIS_J1].total_steps / STEP_PER_DEG_J1) * (M_PI / 180.0f);
+  float theta2 =
+      (float)(axes[AXIS_J2].total_steps / STEP_PER_DEG_J2) * (M_PI / 180.0f);
+  coordinate->z = (float)(axes[AXIS_Z].total_steps / Z_STEPS_PER_MM);
+  kinematics_compute_FK(theta1, theta2, &x, &y);
+  coordinate->x = x;
+  coordinate->y = y;
+}
+
 /*Function:  move_complete
  * - reset variable being use in a move such as current speed, d_accel,etc.
  * Argument: volatile MotionProfile *axes
@@ -419,9 +437,8 @@ void coordinate_initialize(volatile CurrentPosition *coordinate) {
 }
 
 /*Function:  z_mm_to_step
- * - convert z axis distance to step, accounting motor microstep and lead screw pitch
- * Argument: float mm
- * Return: numbers of step converted from distance
+ * - convert z axis distance to step, accounting motor microstep and lead screw
+ * pitch Argument: float mm Return: numbers of step converted from distance
  *
  *
  * Author: WN
@@ -450,6 +467,7 @@ float z_steps_to_mm(float steps) { return steps / Z_STEPS_PER_MM; }
  */
 void cpuTimer1_ISR(void) {
   int i = 0;
+  int axisInvert[NUM_AXES] = {J1_DIR_INVERT, J2_DIR_INVERT, Z_DIR_INVERT};
   for (i = 0; i < NUM_AXES; i++) {
     if (axes[i].is_moving) {
       update_velocity_profile(&axes[i]); // update current veloccity based
@@ -463,7 +481,11 @@ void cpuTimer1_ISR(void) {
         // reset once move is initiate, -1 to keep motor from drifting
         axes[i].step_accumulator -= 1.0f;
         // increase or decrease total step counter base on direction
-        axes[i].total_steps += axes[i].move_dir;
+        if (axisInvert[i] == 1) {
+          axes[i].total_steps -= axes[i].move_dir;
+        } else {
+          axes[i].total_steps += axes[i].move_dir;
+        }
         // increase current step counter
         axes[i].current_step++;
         if (axes[i].current_step >= axes[i].target_steps) {

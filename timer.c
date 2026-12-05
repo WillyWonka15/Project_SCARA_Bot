@@ -18,7 +18,6 @@ void timer1_Initialize(){
     CPUTimer_setPeriod(CPUTIMER1_BASE, period_count);   // set period
     CPUTimer_reloadTimerCounter(CPUTIMER1_BASE); // reload period
     CPUTimer_enableInterrupt(CPUTIMER1_BASE);    // enable interrupt
-    Interrupt_enable(INT_TIMER1);                 //
     CPUTimer_startTimer(CPUTIMER1_BASE);        // start timer
 }
 
@@ -31,7 +30,6 @@ void timer0_Initialize(){
     CPUTimer_setPeriod(CPUTIMER0_BASE, period_count);   // set period
     CPUTimer_reloadTimerCounter(CPUTIMER0_BASE); // reload period
     CPUTimer_enableInterrupt(CPUTIMER0_BASE);    // enable interrupt
-    Interrupt_enable(INT_TIMER0);                 //
     CPUTimer_startTimer(CPUTIMER0_BASE);        // start timer
 }
 

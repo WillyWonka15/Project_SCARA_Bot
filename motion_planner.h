@@ -15,15 +15,19 @@
 #define GEAR_RATIO 20  // 20:1 gear ratio
 #define MOTOR_ANGLE_RESOLUTION (360.0f / (MOTOR_STEPS_PER_REV * MICRO_STEPS * GEAR_RATIO)) // calculate from degree
 //#define MOTOR_ANGLE_RESOLUTION 0.1125f // calculate from degree
+#define STEP_PER_DEG_J1 ((MOTOR_STEPS_PER_REV * MICRO_STEPS * GEAR_RATIO)/360.0f)
+#define STEP_PER_DEG_J2 ((MOTOR_STEPS_PER_REV * MICRO_STEPS * GEAR_RATIO)/360.0f)
+#define Z_STEPS_PER_MM  (((400*2) / Z_PITCH_MM))  // 400 steps/mm
 
 #define Z_PITCH_MM 2.0 // 2mm per rev
-#define Z_STEPS_PER_MM      (((400*2) / Z_PITCH_MM))  // 400 steps/mm
+
 
 
 //
 #define CLOCK_WISE -1
 #define COUNTER_CLOCKWISE 1
 #define HOME 0
+
 // interrupt declaration
 __interrupt void cpuTimer1_ISR(void);
 
@@ -71,9 +75,11 @@ void motion_profile_initialize(volatile MotionProfile *axes);
 
 void coordinate_initialize(volatile CurrentPosition *coordinate);
 
-void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints, float z_target);
+void plan_move(volatile MotionProfile *axes, volatile JointAngles_t *joints);
 
 void plan_single_move(volatile MotionProfile *axes, volatile JointAngles_t *joints, int index);
+
+void update_coordinate(volatile MotionProfile *axes, volatile CurrentPosition *coordinate);
 
 void update_velocity_profile(volatile MotionProfile *axis);
 

@@ -11,7 +11,6 @@
 #define USCI_H_
 
 #include <stdint.h>
-// #include<stdbool.h>
 
 // Pre-define constant
 #define CLEAR_SCREEN_SEQUENCE 0
@@ -26,6 +25,18 @@
 #define BAUD 115200
 // Max buffer size for user input
 #define MAX_BUFF_SIZE 100
+
+// interrupt declaration
+__interrupt void sciaRX_ISR(void);
+
+// global variable
+typedef struct {
+    char data[MAX_BUFF_SIZE];
+    volatile uint16_t full;
+} RxLine;
+
+extern volatile RxLine rxLine[2];
+
 /*
  *
  */

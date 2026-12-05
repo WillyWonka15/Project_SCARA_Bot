@@ -7,18 +7,31 @@ DONE
 - set up logic to drive the motor every interupt done
 - test the movement base on the check point create by claude
 - check the pulse pin work after confirming that the logic work
-
+- set up uart and configure the motor driver
+- set up enable pin
+- check uart read back from tmc2209 why not working
+- check moving speed once implement the motor
+- double check if moving speed and acceleration is appropriate
+- order stuff to start wiring the motor driver to the microcontroller
+- adding z axis
+- account for gear ratio in calculation
+- design boards/jig for easy connection 
 
 NEED TO BE DONE
 
 - implement choosing an elbow config for a move
-- check moving speed once implement the motor
 - implement homing sequence, how to home if lose power mid move
 - set up the graph on the pi to run demo scarabot graph
-- order stuff to start wiring the motor driver to the microcontroller
+
+
+
+
 
 TOP PRIORITY
 
-- set up uart and configure the motor driver
-- set up enable pin
+- design the robot
+- teaching capability
+- homing sequence 
+- make all 3 axes finish the move together by scaling speed base on the longest time move axis
+- change motor driver pin look up once third motor is implement
 

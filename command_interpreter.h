@@ -24,6 +24,9 @@
 #define CMD5_NARGS 0
 #define CMD6_NARGS 1
 #define CMD7_NARGS 0
+#define CMD8_NARGS 0
+#define CMD9_NARGS 0
+#define CMD10_NARGS 0
 
 #define CMD0 "MOVE"
 #define CMD1 "HOME"
@@ -33,6 +36,9 @@
 #define CMD5 "RECORD"
 #define CMD6 "ADD_DELAY"
 #define CMD7 "RUN"
+#define CMD8 "POS"
+#define CMD9 "STOP"
+#define CMD10 "STATE"
 
 #define X_MAX_RANGE_POS 50
 #define Y_MAX_RANGE_POS 50
@@ -47,18 +53,11 @@ typedef struct CMD{
     int joint;          // 0=J1, 1=J2, 2=Z (-1 = none/unused)
     float args[MAX_ARG];
 }CMD;
-//Enum of error code
-typedef enum{
-    PARSE_OK,
-    PARSE_ERROR,
-    PARSE_INVALID_CMD,
-    PARSE_INVALID_ARG,
-    PARSE_OVERFLOW
-} ParseError;
+
 //Enum of command list 
 enum COMMAND_LIST_INDEX 
 {
-    INDEX_MOVE, INDEX_HOME, INDEX_JOG, INDEX_TEACH, INDEX_END, INDEX_RECORD, INDEX_ADD_DELAY, INDEX_RUN, NUM_COMMANDS
+    INDEX_MOVE, INDEX_HOME, INDEX_JOG, INDEX_TEACH, INDEX_END, INDEX_RECORD, INDEX_ADD_DELAY, INDEX_RUN, INDEX_POS, INDEX_STOP, INDEX_STATE, NUM_COMMANDS
 };
 //FUNCTION PROTOTYPE
 /*
@@ -72,16 +71,10 @@ void command_Selection(void);
 int command_Getter(char *userInput);
 /*
 */
-int command_Parser(CMD *cmdList, char *cmdName);
+int command_Parser(CMD *cmdList, volatile char *cmdName);
 /*
 */
 int commmand_Validate(CMD *cmdList, char *cmdName);
-/*
-*/
-int argument_Validate(long val, int index);
-/*
-*/
-int error_Handling(ParseError errorCode);
 /*
 */
 int parseJoint(const char *tok);

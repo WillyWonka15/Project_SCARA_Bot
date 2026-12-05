@@ -14,7 +14,7 @@
 #define J2_SWITCH_ANGLE_RAD  (-154.0f * M_PI / 180.0f)
 #define J2_HOME_ANGLE_RAD (0.0f)
 #define Z_SWITCH_POSITION (0.0f)
-#define Z_HOME_MM (0.0f)
+#define Z_HOME_MM (20.0f)
 
 void homing_gpio_initialize();
 
